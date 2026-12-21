@@ -4,6 +4,9 @@ import { TOUR_STEPS } from '../data/tour';
 import { cx } from '../lib/format';
 import { readFlag, writeFlag } from '../lib/storage';
 import { MOBILE_QUERY, useMediaQuery } from '../lib/useMediaQuery';
+import { useAppState } from '../state/AppState';
+import { Icon } from './Icon';
+import { PageHeader } from './ui';
 import { Sidebar } from './Sidebar';
 import { Topbar } from './Topbar';
 import { Tour } from './Tour';
@@ -13,6 +16,7 @@ const TOUR_DONE_KEY = 'nexus.tour.done';
 export function AppShell() {
   const isMobile = useMediaQuery(MOBILE_QUERY);
   const { pathname } = useLocation();
+  const { warehouse, resetOrders } = useAppState();
 
   // Bumping this remounts the current page, discarding its demo state.
   const [resetKey, setResetKey] = useState(0);
@@ -42,6 +46,7 @@ export function AppShell() {
 
   const resetDemo = () => {
     setResetKey((k) => k + 1);
+    resetOrders();
     setDrawerOpen(false);
     if (isMobile) {
       writeFlag(TOUR_DONE_KEY, false);
@@ -61,9 +66,20 @@ export function AppShell() {
       />
       <div className="shell-body">
         {!isMobile && <Sidebar onReset={resetDemo} />}
-        <Fragment key={resetKey}>
-          <Outlet />
-        </Fragment>
+        {warehouse.hasData ? (
+          <Fragment key={resetKey}>
+            <Outlet />
+          </Fragment>
+        ) : (
+          <main className="page">
+            <PageHeader title={warehouse.name} subtitle="Sin datos de ejemplo" />
+            <section className="card empty-state" role="status">
+              <Icon name="warehouse" size={36} color="#94A3B8" strokeWidth={1.5} />
+              <strong>No hay datos de ejemplo para {warehouse.name}</strong>
+              <span>Los datos de NEXUS_WMS_DB de esta demo son de Almacén Sur. Elija Almacén Sur en el menú del encabezado.</span>
+            </section>
+          </main>
+        )}
       </div>
 
       {isMobile && menuOpen && (

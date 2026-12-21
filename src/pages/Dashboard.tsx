@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { DAILY, KPIS, PICK_QUEUE, RETURN_RATE_TARGET, type DayRow, type Period } from '../data/dashboard';
-import { KpiCard, LivePill, PageHeader, Pill, Segmented } from '../components/ui';
+import { KpiCard, LivePill, MerchantScopeNote, PageHeader, Pill, Segmented } from '../components/ui';
+import { useAppState } from '../state/AppState';
 import { formatInt, shortDate } from '../lib/format';
 import { MOBILE_QUERY, useMediaQuery } from '../lib/useMediaQuery';
 
@@ -85,6 +86,8 @@ export function Dashboard() {
           </>
         )}
       </div>
+
+      <MerchantScopeNote detail="los indicadores y gráficas son de todos los comerciantes; la cola sí se filtra" />
 
       <section aria-label="Indicadores" className="kpi-grid">
         <KpiCard label="Pedidos enviados:" icon="boxCheck" iconColor="#0B1628" iconBg="#F1F5F9" value={formatInt(c.shipped)}>
@@ -316,7 +319,17 @@ function OnTimeBreakdown({ series, threshold }: { series: DayRow[]; threshold: n
 
 /* ───────── Pick queue ───────── */
 
+function useQueue() {
+  const { matchesMerchant } = useAppState();
+  return PICK_QUEUE.filter((r) => matchesMerchant(r.merchant));
+}
+
+function EmptyQueue() {
+  return <p className="empty">No hay pedidos de este comerciante en la cola.</p>;
+}
+
 function DesktopQueue() {
+  const queue = useQueue();
   return (
     <section aria-labelledby="queue-title" className="card card--lg" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
       <div className="page-header" style={{ alignItems: 'baseline', gap: 8 }}>
@@ -340,7 +353,7 @@ function DesktopQueue() {
             </tr>
           </thead>
           <tbody>
-            {PICK_QUEUE.map((r) => (
+            {queue.map((r) => (
               <tr key={r.id}>
                 <td className="strong">{r.id}</td>
                 <td>{r.merchant}</td>
@@ -357,11 +370,13 @@ function DesktopQueue() {
           </tbody>
         </table>
       </div>
+      {queue.length === 0 && <EmptyQueue />}
     </section>
   );
 }
 
 function MobileQueue() {
+  const queue = useQueue();
   return (
     <section aria-labelledby="queue-title-m" className="card card--lg" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -372,7 +387,8 @@ function MobileQueue() {
           Tiempo real
         </span>
       </div>
-      {PICK_QUEUE.slice(0, 4).map((r) => (
+      {queue.length === 0 && <EmptyQueue />}
+      {queue.slice(0, 4).map((r) => (
         <div key={r.id} className="queue-list__row">
           <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
             <span style={{ fontWeight: 700, fontSize: 14 }}>{r.id}</span>

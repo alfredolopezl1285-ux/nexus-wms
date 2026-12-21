@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Icon } from '../components/Icon';
-import { Button, PageHeader, Pill, ScanField } from '../components/ui';
+import { Button, MerchantScopeNote, PageHeader, Pill, ScanField } from '../components/ui';
+import { useAppState } from '../state/AppState';
 import {
   BOXES,
   CARRIERS,
@@ -15,6 +16,7 @@ import { cx } from '../lib/format';
 const STEPS = ['Verificar productos', 'Caja, peso y foto', 'Datos de envío'];
 
 export function Packing() {
+  const { matchesMerchant } = useAppState();
   const [jobs, setJobs] = useState<Record<string, PackState>>(INITIAL_PACK_STATE);
   const [selected, setSelected] = useState('PED-000651');
   const [scan, setScan] = useState('');
@@ -27,21 +29,27 @@ export function Packing() {
     setScan('');
   };
 
-  const toPack = PACK_QUEUE_ORDER.filter((id) => jobs[id].status === 'Pickeado');
-  const toShip = PACK_QUEUE_ORDER.filter((id) => jobs[id].status === 'Embalado');
-  const shipped = PACK_QUEUE_ORDER.filter((id) => jobs[id].status === 'Enviado');
+  const visible = PACK_QUEUE_ORDER.filter((id) => matchesMerchant(PACK_ORDERS[id].merchant));
+  const toPack = visible.filter((id) => jobs[id].status === 'Pickeado');
+  const toShip = visible.filter((id) => jobs[id].status === 'Embalado');
+  const shipped = visible.filter((id) => jobs[id].status === 'Enviado');
 
-  const job = selected ? jobs[selected] : undefined;
-  const hasSelection = !!job && job.status !== 'Enviado';
+  // If the merchant filter hides the selected order, work on the next visible one.
+  const workable = (id: string) => visible.includes(id) && jobs[id].status !== 'Enviado';
+  const current = workable(selected) ? selected : (PACK_WORK_ORDER.find(workable) ?? '');
+  const job = current ? jobs[current] : undefined;
+  const hasSelection = !!job;
 
   return (
     <main className="page page--tight">
       <PageHeader title="Embalaje" subtitle="Verifique, embale y despache los pedidos pickeados de Almacén Sur" />
 
+      <MerchantScopeNote />
+
       <div className="station">
         <section aria-label="Cola de embalaje" className="station__side">
-          <QueueCard title="Por embalar" ids={toPack} empty="No hay pedidos por embalar." jobs={jobs} selected={selected} onSelect={select} />
-          <QueueCard title="Por enviar" ids={toShip} empty="No hay pedidos por enviar." jobs={jobs} selected={selected} onSelect={select} />
+          <QueueCard title="Por embalar" ids={toPack} empty="No hay pedidos por embalar." jobs={jobs} selected={current} onSelect={select} />
+          <QueueCard title="Por enviar" ids={toShip} empty="No hay pedidos por enviar." jobs={jobs} selected={current} onSelect={select} />
           {shipped.length > 0 && (
             <div className="card card--list" style={{ gap: 6 }}>
               <h2 className="list-heading">Enviados en esta sesión</h2>
@@ -60,14 +68,14 @@ export function Packing() {
         <section aria-label="Estación de embalaje" className="card station__main">
           {hasSelection ? (
             <PackStation
-              key={selected}
-              id={selected}
+              key={current}
+              id={current}
               job={job}
               scan={scan}
               onScan={setScan}
-              onUpdate={(patch) => update(selected, patch)}
+              onUpdate={(patch) => update(current, patch)}
               onShipped={() => {
-                const next = PACK_WORK_ORDER.find((id) => id !== selected && jobs[id].status !== 'Enviado') ?? '';
+                const next = PACK_WORK_ORDER.find((id) => id !== current && workable(id)) ?? '';
                 select(next);
               }}
             />

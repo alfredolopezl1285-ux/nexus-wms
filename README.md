@@ -19,6 +19,17 @@ npm run dev
 
 Other sidebar entries (Almacén, Compras, Conteo…) show a "Módulo en preparación" placeholder.
 
+### Header menus and new orders
+
+- **Comerciante** filters every list: the Panel queue, Pedidos, Inventario, Embalaje and Recepción.
+  Aggregates that only exist for all merchants (Panel KPIs and charts, Inventario summary) stay
+  unfiltered, and a note on the page says so.
+- **Almacén** switches warehouse. Only Almacén Sur has demo data; the others show an empty state.
+- **Nuevo pedido** (Pedidos) opens a form that adds a `Nuevo` order. Its SLA deadline follows the
+  same rule as the sample data (24 h inside lunes 06:00 – viernes 15:00; `src/lib/sla.ts`).
+- On phones both menus are at the top of the navigation drawer.
+- All of this is in-memory: reloading the page or "Restablecer datos demo" resets it.
+
 At ≤768px the layout switches to the mobile design: the sidebar becomes a drawer, the Panel
 shows the compact KPI grid and queue, and a 10-step onboarding tour runs on first visit
 (remembered in `localStorage`; "Restablecer datos demo" restarts it and resets all demo state).
@@ -28,5 +39,6 @@ shows the compact KPI grid and queue, and a 10-step onboarding tour runs on firs
 - `src/styles/tokens.css` — colors, radii, fonts from the design
 - `src/styles/global.css` — component classes and responsive rules
 - `src/components/` — `AppShell`, `Topbar`, `Sidebar`, `Tour`, `Icon`, and UI primitives in `ui.tsx`
+- `src/state/AppState.tsx` — selected warehouse and merchant, and orders created in the session
 - `src/data/` — demo data (sample rows from NEXUS_WMS_DB)
 - `src/pages/` — one file per screen

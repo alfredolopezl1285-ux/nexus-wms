@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Icon } from './Icon';
+import { WorkspaceSwitchers } from './WorkspaceSwitchers';
 
 interface TopbarProps {
   menuOpen: boolean;
@@ -21,15 +22,9 @@ export function Topbar({ menuOpen, menuLabel, onToggleMenu }: TopbarProps) {
           <strong>NEXUS</strong> <span>Warehouse</span>
         </span>
       </Link>
-      <button type="button" className="top-select only-desktop" aria-haspopup="listbox">
-        <Icon name="warehouse" size={15} color="#F87171" />
-        Almacén Sur
-        <Icon name="chevronDown" size={12} strokeWidth={2} />
-      </button>
-      <button type="button" className="top-select only-desktop" aria-haspopup="listbox">
-        Todos los comerciantes
-        <Icon name="chevronDown" size={12} strokeWidth={2} />
-      </button>
+      <div className="top-switchers only-desktop">
+        <WorkspaceSwitchers />
+      </div>
       <button type="button" className="icon-btn" aria-label="Notificaciones, 2 nuevas">
         <Icon name="bell" size={24} />
         <span className="notif-dot" />

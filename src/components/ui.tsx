@@ -1,4 +1,6 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import { ALL_MERCHANTS } from '../data/workspace';
+import { useAppState } from '../state/AppState';
 import { cx } from '../lib/format';
 import { Icon, type IconName } from './Icon';
 
@@ -216,6 +218,25 @@ export function Progress({ pct, color, variant }: { pct: number; color?: string;
   return (
     <div className={cx('progress', variant && `progress--${variant}`)}>
       <span style={{ width: `${Math.max(0, Math.min(100, pct))}%`, background: color }} />
+    </div>
+  );
+}
+
+/* ───────── Merchant filter note ───────── */
+
+/** Tells the user a header merchant filter is narrowing this page. Renders nothing when unfiltered. */
+export function MerchantScopeNote({ detail }: { detail?: string }) {
+  const { isFiltered, merchant, setMerchant } = useAppState();
+  if (!isFiltered) return null;
+  return (
+    <div className="scope-note" role="status">
+      <span>
+        Filtrado por comerciante: <strong>{merchant}</strong>
+        {detail && <> · {detail}</>}
+      </span>
+      <button type="button" onClick={() => setMerchant(ALL_MERCHANTS)}>
+        Ver todos
+      </button>
     </div>
   );
 }

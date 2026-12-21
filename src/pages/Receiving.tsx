@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Button, PageHeader, Pill, Progress, ScanField, StatCard, Tabs, type Tone } from '../components/ui';
+import { Button, MerchantScopeNote, PageHeader, Pill, Progress, ScanField, StatCard, Tabs, type Tone } from '../components/ui';
+import { useAppState } from '../state/AppState';
 import { PURCHASE_ORDERS, RECEIVING_LOCATION, type PoStatus, type PurchaseOrder } from '../data/receiving';
 import { formatInt, shortDate } from '../lib/format';
 
@@ -8,6 +9,7 @@ type Tab = 'open' | 'received';
 const STATUS_TONE: Record<PoStatus, Tone> = { Parcial: 'orange', Pendiente: 'neutral', Recibida: 'success' };
 
 export function Receiving() {
+  const { matchesMerchant } = useAppState();
   const [tab, setTab] = useState<Tab>('open');
   const [selectedId, setSelectedId] = useState('OC-0010');
   /** Units counted in the current delivery, per SKU (not yet confirmed). */
@@ -28,15 +30,18 @@ export function Receiving() {
     return { expected, received, status: received >= expected ? ('Recibida' as const) : po.status };
   };
 
-  const open = PURCHASE_ORDERS.filter((po) => totals(po).status !== 'Recibida');
-  const closed = PURCHASE_ORDERS.filter((po) => totals(po).status === 'Recibida');
+  const visible = PURCHASE_ORDERS.filter((po) => matchesMerchant(po.merchant));
+  const open = visible.filter((po) => totals(po).status !== 'Recibida');
+  const closed = visible.filter((po) => totals(po).status === 'Recibida');
   const closedThisMonth = closed.filter((po) => po.date.slice(5, 7) === '11');
   const pendingUnits = open.reduce((sum, po) => {
     const t = totals(po);
     return sum + t.expected - t.received;
   }, 0);
 
-  const selected = PURCHASE_ORDERS.find((po) => po.id === selectedId)!;
+  // If the merchant filter hides the selected order, show the first visible one.
+  const listed = tab === 'open' ? open : closed;
+  const selected = visible.find((po) => po.id === selectedId) ?? listed[0] ?? visible[0];
   const sel = totals(selected);
   const editable = !!selected.lines && sel.status !== 'Recibida';
   const pct = (po: PurchaseOrder) => {
@@ -104,6 +109,8 @@ export function Receiving() {
         subtitle={`Reciba las órdenes de compra de Almacén Sur y deje la mercancía en ${RECEIVING_LOCATION}`}
       />
 
+      <MerchantScopeNote />
+
       <section aria-label="Resumen" className="stat-grid stat-grid--3">
         <StatCard label="Órdenes por recibir" value={open.length} sub="Pendientes o parciales" />
         <StatCard label="Unidades pendientes" value={pendingUnits} sub="Esperadas menos recibidas" />
@@ -134,7 +141,7 @@ export function Receiving() {
                 type="button"
                 className="select-card"
                 style={{ gap: 6 }}
-                aria-pressed={po.id === selectedId}
+                aria-pressed={po.id === selected.id}
                 onClick={() => select(po.id)}
               >
                 <span className="select-card__row">

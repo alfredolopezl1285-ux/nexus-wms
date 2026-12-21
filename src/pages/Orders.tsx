@@ -1,6 +1,10 @@
 import { useState } from 'react';
-import { Button, PageHeader, Pill, SearchField, Tabs, type Tone } from '../components/ui';
-import { ORDER_STATUSES, ORDER_TOTALS, RECENT_ORDERS, type OrderStatus, type Punctuality } from '../data/orders';
+import { Icon } from '../components/Icon';
+import { NewOrderDialog } from '../components/NewOrderDialog';
+import { Button, MerchantScopeNote, PageHeader, Pill, SearchField, Tabs, type Tone } from '../components/ui';
+import { ORDER_STATUSES, ORDER_TOTALS, type Order, type OrderStatus, type Punctuality } from '../data/orders';
+import { cx } from '../lib/format';
+import { useAppState } from '../state/AppState';
 
 type Filter = OrderStatus | 'Todos';
 
@@ -20,32 +24,65 @@ const PUNCTUALITY_COLOR: Record<Exclude<Punctuality, null>, string> = {
 };
 
 export function Orders() {
+  const { orders, createdCount, isFiltered, merchant, matchesMerchant } = useAppState();
   const [status, setStatus] = useState<Filter>('Todos');
   const [query, setQuery] = useState('');
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [justCreated, setJustCreated] = useState<Order | null>(null);
 
+  const merchantRows = orders.filter((r) => matchesMerchant(r.merchant));
   const q = query.trim().toLowerCase();
-  const rows = RECENT_ORDERS.filter((r) => {
+  const rows = merchantRows.filter((r) => {
     if (status !== 'Todos' && r.status !== status) return false;
     if (!q) return true;
     return [r.id, r.external, r.customer, r.city, r.merchant].join(' ').toLowerCase().includes(q);
   });
 
-  const tabs = (['Todos', ...ORDER_STATUSES] as Filter[]).map((s) => ({ value: s, label: s, count: ORDER_TOTALS[s] }));
+  // Unfiltered: 60-day totals plus orders created now (all start as Nuevo).
+  // Filtered by merchant: only the recent rows are known per merchant, so count those.
+  const count = (s: Filter): number => {
+    if (isFiltered) return s === 'Todos' ? merchantRows.length : merchantRows.filter((r) => r.status === s).length;
+    return ORDER_TOTALS[s] + (s === 'Todos' || s === 'Nuevo' ? createdCount : 0);
+  };
+  const tabs = (['Todos', ...ORDER_STATUSES] as Filter[]).map((s) => ({ value: s, label: s, count: count(s) }));
+
+  const onCreated = (o: Order) => {
+    setStatus('Todos');
+    setQuery('');
+    setJustCreated(o);
+  };
+  const createdHidden = justCreated && !matchesMerchant(justCreated.merchant);
 
   return (
     <main className="page">
       <PageHeader
         title="Pedidos de venta"
-        subtitle="Almacén Sur · 440 pedidos en los últimos 60 días"
+        subtitle={
+          isFiltered
+            ? `Almacén Sur · ${merchantRows.length} pedidos recientes de ${merchant}`
+            : `Almacén Sur · ${count('Todos')} pedidos en los últimos 60 días`
+        }
         actions={
           <>
             <Button icon="download">Exportar</Button>
-            <Button variant="primary" icon="plus">
+            <Button variant="primary" icon="plus" aria-haspopup="dialog" onClick={() => setDialogOpen(true)}>
               Nuevo pedido
             </Button>
           </>
         }
       />
+
+      <MerchantScopeNote />
+
+      {justCreated && (
+        <div className="toast" role="status">
+          <Icon name="check" size={18} strokeWidth={2.4} />
+          <span>
+            {justCreated.id} creado para {justCreated.merchant} · límite SLA {justCreated.deadline}
+            {createdHidden && ` · no aparece en la lista porque el filtro de comerciante es ${merchant}`}
+          </span>
+        </div>
+      )}
 
       <section aria-label="Filtros" className="card filter-bar filter-bar--stack">
         <Tabs label="Estado del pedido" options={tabs} value={status} onChange={setStatus} />
@@ -88,7 +125,7 @@ export function Orders() {
             </thead>
             <tbody>
               {rows.map((r) => (
-                <tr key={r.id}>
+                <tr key={r.id} className={cx(justCreated?.id === r.id && 'row-new')}>
                   <td>
                     <div style={{ fontWeight: 600 }}>{r.id}</div>
                     <div className="cell-sub">{r.external}</div>
@@ -131,11 +168,13 @@ export function Orders() {
         {rows.length === 0 && <p className="empty">Ningún pedido reciente coincide con el filtro.</p>}
         <div className="table-foot">
           <span>
-            Mostrando {rows.length} de los {RECENT_ORDERS.length} pedidos más recientes
+            Mostrando {rows.length} de los {merchantRows.length} pedidos más recientes
           </span>
           <span>Ordenados por fecha de recepción, del más nuevo al más antiguo</span>
         </div>
       </section>
+
+      <NewOrderDialog open={dialogOpen} onClose={() => setDialogOpen(false)} onCreated={onCreated} />
     </main>
   );
 }

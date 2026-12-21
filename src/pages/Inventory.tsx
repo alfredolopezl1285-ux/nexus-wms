@@ -1,8 +1,10 @@
 import { useState } from 'react';
-import { Button, PageHeader, Progress, SearchField, StatCard } from '../components/ui';
+import { Button, MerchantScopeNote, PageHeader, Progress, SearchField, StatCard } from '../components/ui';
+import { useAppState } from '../state/AppState';
 import { LOCATIONS_TO_REPLENISH, STOCK, suggestedReplenishment } from '../data/inventory';
 
 export function Inventory() {
+  const { matchesMerchant } = useAppState();
   const [query, setQuery] = useState('');
   const [onlyLow, setOnlyLow] = useState(false);
   const [created, setCreated] = useState<Set<string>>(new Set());
@@ -12,6 +14,7 @@ export function Inventory() {
 
   const q = query.trim().toLowerCase();
   const rows = STOCK.filter((r) => {
+    if (!matchesMerchant(r.merchant)) return false;
     if (onlyLow && !isLow(r.sku, r.pickQty, r.pickMin)) return false;
     if (!q) return true;
     return [r.sku, r.name, r.pickLocation, r.reserveLocation].join(' ').toLowerCase().includes(q);
@@ -28,6 +31,8 @@ export function Inventory() {
           </Button>
         }
       />
+
+      <MerchantScopeNote detail="el resumen es de todo el almacén; la tabla sí se filtra" />
 
       <section aria-label="Resumen" className="stat-grid">
         <StatCard label="SKU con stock" value="40" sub="De 3 comerciantes" />

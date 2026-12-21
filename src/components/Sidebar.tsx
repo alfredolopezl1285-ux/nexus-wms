@@ -1,6 +1,9 @@
 import { NavLink } from 'react-router-dom';
 import { ADMIN_NAV, OPERATIONS_NAV, type NavItem } from '../data/navigation';
+import { ORDER_TOTALS } from '../data/orders';
+import { useAppState } from '../state/AppState';
 import { Icon } from './Icon';
+import { WorkspaceSwitchers } from './WorkspaceSwitchers';
 
 interface SidebarProps {
   /** Drawer variant: only the items flagged for mobile, no admin section. */
@@ -31,9 +34,20 @@ function NavEntry({ item, small, onNavigate }: { item: NavItem; small?: boolean;
 }
 
 export function Sidebar({ compact, onNavigate, onReset }: SidebarProps) {
-  const ops = compact ? OPERATIONS_NAV.filter((i) => i.mobile) : OPERATIONS_NAV;
+  const { createdCount } = useAppState();
+  const ops = (compact ? OPERATIONS_NAV.filter((i) => i.mobile) : OPERATIONS_NAV).map((item) =>
+    // The Pedidos badge counts new orders, including ones created in this session.
+    item.to === '/pedidos' && item.badge
+      ? { ...item, badge: { ...item.badge, text: String(ORDER_TOTALS.Nuevo + createdCount) } }
+      : item,
+  );
   return (
     <nav className="sidebar" aria-label="Menú principal">
+      {compact && (
+        <div className="drawer-switchers">
+          <WorkspaceSwitchers block />
+        </div>
+      )}
       <div className="nav-heading">OPERACIONES WMS</div>
       {ops.map((item) => (
         <NavEntry key={item.to} item={item} onNavigate={onNavigate} />

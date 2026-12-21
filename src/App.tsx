@@ -6,20 +6,23 @@ import { Orders } from './pages/Orders';
 import { Packing } from './pages/Packing';
 import { Placeholder } from './pages/Placeholder';
 import { Receiving } from './pages/Receiving';
+import { AppStateProvider } from './state/AppState';
 
 export function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route element={<AppShell />}>
-          <Route index element={<Dashboard />} />
-          <Route path="pedidos" element={<Orders />} />
-          <Route path="inventario" element={<Inventory />} />
-          <Route path="embalaje" element={<Packing />} />
-          <Route path="recepcion" element={<Receiving />} />
-          <Route path="*" element={<Placeholder />} />
-        </Route>
-      </Routes>
-    </BrowserRouter>
+    <AppStateProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route element={<AppShell />}>
+            <Route index element={<Dashboard />} />
+            <Route path="pedidos" element={<Orders />} />
+            <Route path="inventario" element={<Inventory />} />
+            <Route path="embalaje" element={<Packing />} />
+            <Route path="recepcion" element={<Receiving />} />
+            <Route path="*" element={<Placeholder />} />
+          </Route>
+        </Routes>
+      </BrowserRouter>
+    </AppStateProvider>
   );
 }
