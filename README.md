@@ -7,6 +7,16 @@ npm install
 npm run dev
 ```
 
+### Single HTML file
+
+```bash
+npm run build:html
+```
+
+Writes `dist-html/index.html`: the whole app (JS and CSS inlined) in one file that opens
+straight from disk, with no server. It uses hash URLs (`#/pedidos`) so navigation works from
+`file://`. The Inter font loads from Google Fonts when online and falls back to the system font.
+
 ## Screens
 
 | Route         | Screen                          |
