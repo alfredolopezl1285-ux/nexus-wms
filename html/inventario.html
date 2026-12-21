@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inventario · NEXUS Warehouse</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-page="inventario">
+<div class="shell" id="shell">
+  <header class="topbar" id="topbar"></header>
+  <div class="shell-body">
+    <main class="page" id="page">
+
+      <div class="page-header">
+        <div class="page-header__text">
+          <div class="page-header__title">
+            <h1>Inventario</h1>
+            <i data-icon="info" data-size="15" data-color="#64748B" data-label="Información"></i>
+          </div>
+          <p>Almacén Sur · stock por SKU en picking, reserva y devoluciones</p>
+        </div>
+        <div class="page-header__actions">
+          <button type="button" class="btn btn--primary"><i data-icon="checklist" data-size="16"></i>Nuevo conteo</button>
+        </div>
+      </div>
+
+      <div id="scope" class="slot"></div>
+
+      <section aria-label="Resumen" class="stat-grid">
+        <article class="stat"><h2>SKU con stock</h2><div class="stat__value">40</div><div class="stat__sub">De 3 comerciantes</div></article>
+        <article class="stat"><h2>Unidades en almacén</h2><div class="stat__value">9,186</div><div class="stat__sub">Suma de todas las ubicaciones</div></article>
+        <article class="stat"><h2>Ubicaciones ocupadas</h2><div class="stat__value">24 de 28</div><div class="stat__sub">Incluye recepción, embalaje y devoluciones</div></article>
+        <article class="stat stat--warn"><h2>Picking por reabastecer</h2><div class="stat__value" id="pending">8</div><div class="stat__sub">Ubicaciones de picking bajo su mínimo</div></article>
+      </section>
+
+      <section aria-label="Filtros" class="card filter-bar">
+        <label class="search-field">
+          <i data-icon="search" data-size="16"></i>
+          <span class="sr-only">Buscar producto</span>
+          <input type="search" id="search" placeholder="Buscar por SKU, producto o ubicación">
+        </label>
+        <label class="check-label" style="min-height: 40px">
+          <input type="checkbox" id="only-low">
+          Solo por reabastecer
+        </label>
+      </section>
+
+      <section aria-label="Stock por SKU" class="card card--table">
+        <div class="table-scroll">
+          <table class="table" style="min-width: 1000px">
+            <thead>
+              <tr>
+                <th scope="col">Producto</th>
+                <th scope="col">Comerciante</th>
+                <th scope="col">Picking (vs mínimo)</th>
+                <th scope="col" class="right">Reserva</th>
+                <th scope="col" class="right">Devol.</th>
+                <th scope="col" class="right">Total</th>
+                <th scope="col">Acción</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <p class="empty" id="empty" hidden>Ningún producto coincide con el filtro.</p>
+        <p class="hint" style="padding: 12px">Regla: una ubicación de picking se reabastece cuando su stock baja del mínimo del SKU. La cantidad sugerida llena hasta el doble del mínimo, sin pasar de lo que hay en reserva.</p>
+      </section>
+    </main>
+  </div>
+</div>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script src="js/inventario.js"></script>
+</body>
+</html>

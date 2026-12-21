@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pedidos de venta · NEXUS Warehouse</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-page="pedidos">
+<div class="shell" id="shell">
+  <header class="topbar" id="topbar"></header>
+  <div class="shell-body">
+    <main class="page" id="page">
+
+      <div class="page-header">
+        <div class="page-header__text">
+          <div class="page-header__title">
+            <h1>Pedidos de venta</h1>
+            <i data-icon="info" data-size="15" data-color="#64748B" data-label="Información"></i>
+          </div>
+          <p id="subtitle"></p>
+        </div>
+        <div class="page-header__actions">
+          <button type="button" class="btn"><i data-icon="download" data-size="16"></i>Exportar</button>
+          <button type="button" class="btn btn--primary" id="new-order" aria-haspopup="dialog"><i data-icon="plus" data-size="16" data-stroke="2"></i>Nuevo pedido</button>
+        </div>
+      </div>
+
+      <div id="scope" class="slot"></div>
+      <div id="toast" class="slot"></div>
+
+      <section aria-label="Filtros" class="card filter-bar filter-bar--stack">
+        <div id="tabs"></div>
+        <div class="filter-row">
+          <label class="search-field">
+            <i data-icon="search" data-size="16"></i>
+            <span class="sr-only">Buscar pedido</span>
+            <input type="search" id="search" placeholder="Buscar por pedido, número de Shopify, cliente o ciudad">
+          </label>
+          <label class="inline-field">
+            Canal
+            <select>
+              <option>Todos</option>
+              <option>Shopify</option>
+              <option>Manual</option>
+              <option>API</option>
+            </select>
+          </label>
+        </div>
+      </section>
+
+      <section aria-label="Lista de pedidos" class="card card--table">
+        <div class="table-scroll">
+          <table class="table" style="min-width: 980px">
+            <thead>
+              <tr>
+                <th scope="col">Pedido</th>
+                <th scope="col">Comerciante</th>
+                <th scope="col">Cliente</th>
+                <th scope="col">Estado</th>
+                <th scope="col">Recibido</th>
+                <th scope="col">Límite 24 h</th>
+                <th scope="col">Puntualidad</th>
+                <th scope="col" class="right">Uds.</th>
+                <th scope="col">Transportista</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <p class="empty" id="empty" hidden>Ningún pedido reciente coincide con el filtro.</p>
+        <div class="table-foot">
+          <span id="showing"></span>
+          <span>Ordenados por fecha de recepción, del más nuevo al más antiguo</span>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<dialog class="dialog" id="order-dialog" aria-labelledby="new-order-title">
+  <form id="order-form" novalidate>
+    <div class="dialog__head">
+      <div>
+        <h2 id="new-order-title">Nuevo pedido</h2>
+        <p><span id="new-id"></span> · entra a la cola como <strong>Nuevo</strong> en Almacén Sur</p>
+      </div>
+      <button type="button" class="dialog__close" data-close aria-label="Cerrar"><i data-icon="close" data-size="18" data-stroke="2.2"></i></button>
+    </div>
+
+    <div class="form-grid">
+      <label class="field">
+        Comerciante
+        <select name="merchant" id="f-merchant" aria-describedby="err-merchant">
+          <option value="">Elegir…</option>
+          <option>Helados La Cima</option>
+          <option>VetPro Suministros</option>
+          <option>Casa Verde Hogar</option>
+        </select>
+        <span class="field-error" id="err-merchant"></span>
+      </label>
+      <label class="field">
+        Canal
+        <select name="channel" id="f-channel">
+          <option>Manual</option>
+          <option>Shopify</option>
+          <option>API</option>
+        </select>
+        <span class="field-help">Referencia externa: <strong id="external"></strong></span>
+      </label>
+      <label class="field">
+        Cliente
+        <input type="text" name="customer" id="f-customer" autocomplete="off" placeholder="Cliente 123" aria-describedby="err-customer">
+        <span class="field-error" id="err-customer"></span>
+      </label>
+      <label class="field">
+        Ciudad
+        <input type="text" name="city" id="f-city" autocomplete="off" placeholder="Guadalajara" aria-describedby="err-city">
+        <span class="field-error" id="err-city"></span>
+      </label>
+      <label class="field">
+        Unidades
+        <input type="number" name="units" id="f-units" inputmode="numeric" min="1" max="999" step="1" placeholder="0" aria-describedby="err-units">
+        <span class="field-error" id="err-units"></span>
+      </label>
+    </div>
+
+    <div class="dialog__summary">
+      <span><strong>Recibido:</strong> <span id="received"></span></span>
+      <span><strong>Límite SLA (24 h):</strong> <span id="deadline"></span></span>
+    </div>
+
+    <div class="dialog__actions">
+      <button type="button" class="btn" data-close>Cancelar</button>
+      <button type="submit" class="btn btn--primary"><i data-icon="plus" data-size="16" data-stroke="2"></i>Crear pedido</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script src="js/pedidos.js"></script>
+</body>
+</html>

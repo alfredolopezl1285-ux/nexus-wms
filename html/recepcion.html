@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Recepción · NEXUS Warehouse</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-page="recepcion">
+<div class="shell" id="shell">
+  <header class="topbar" id="topbar"></header>
+  <div class="shell-body">
+    <main class="page page--tight" id="page">
+      <div class="page-header">
+        <div class="page-header__text">
+          <div class="page-header__title">
+            <h1>Recepción</h1>
+            <i data-icon="info" data-size="15" data-color="#64748B" data-label="Información"></i>
+          </div>
+          <p>Reciba las órdenes de compra de Almacén Sur y deje la mercancía en S-REC-01</p>
+        </div>
+      </div>
+
+      <div id="scope" class="slot"></div>
+
+      <section aria-label="Resumen" class="stat-grid stat-grid--3" id="stats"></section>
+
+      <div class="station">
+        <section aria-label="Órdenes de compra" class="card card--list station__side station__side--wide" style="gap: 10px" id="list"></section>
+        <section aria-label="Estación de recepción" class="card station__main" style="gap: 16px" id="station"></section>
+      </div>
+    </main>
+  </div>
+</div>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script src="js/recepcion.js"></script>
+</body>
+</html>

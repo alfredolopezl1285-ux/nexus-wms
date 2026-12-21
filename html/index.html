@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Panel · NEXUS Warehouse</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-page="panel">
+<div class="shell" id="shell">
+  <header class="topbar" id="topbar"></header>
+  <div class="shell-body">
+    <main class="page page--loose" id="page">
+
+      <div class="page-header page-header--hero">
+        <div class="page-header__text">
+          <div class="page-header__title"><h1>Panel de preparación de pedidos</h1></div>
+          <p>Monitoreo en tiempo real del rendimiento operativo y cumplimiento logístico<span class="only-desktop"> · Almacén Sur</span></p>
+        </div>
+        <div class="page-header__actions only-desktop"><span class="live-pill">Tiempo real</span></div>
+      </div>
+
+      <div class="filter-row" style="gap: 14px">
+        <div role="group" aria-label="Periodo" class="segmented" id="periods">
+          <button type="button" id="period-7" data-period="7">7 días</button>
+          <button type="button" id="period-30" data-period="30">30 días</button>
+          <button type="button" id="period-60" data-period="60">60 días</button>
+        </div>
+        <span class="muted only-desktop" style="font-size: 13px"><span id="range"></span> · datos hasta ayer</span>
+        <label class="check-label only-desktop" style="margin-left: auto">
+          <input type="checkbox" role="switch" class="switch" id="weekends" checked>
+          Mostrar fines de semana
+        </label>
+      </div>
+
+      <div id="scope" class="slot"></div>
+
+      <section aria-label="Indicadores" class="kpi-grid" id="kpis"></section>
+
+      <section aria-label="Gráficas de rendimiento" class="chart-grid only-desktop" id="charts"></section>
+
+      <section aria-labelledby="queue-title" class="card card--lg only-desktop" style="display: flex; flex-direction: column; gap: 12px">
+        <div class="page-header" style="align-items: baseline; gap: 8px">
+          <h2 id="queue-title" class="card-title">Cola de preparación · por vencer primero</h2>
+          <a href="pedidos.html" style="font-size: 13px; font-weight: 600">Ver todos los pedidos</a>
+        </div>
+        <div class="table-scroll">
+          <table class="table table--semibold-head" style="min-width: 720px">
+            <thead>
+              <tr>
+                <th scope="col">Pedido</th>
+                <th scope="col">Comerciante</th>
+                <th scope="col">Estado</th>
+                <th scope="col">Unidades</th>
+                <th scope="col">Límite SLA (24 h)</th>
+                <th scope="col">SLA</th>
+              </tr>
+            </thead>
+            <tbody id="queue-rows"></tbody>
+          </table>
+        </div>
+        <p class="empty" id="queue-empty" hidden>No hay pedidos de este comerciante en la cola.</p>
+      </section>
+
+      <div class="only-mobile">
+        <section aria-labelledby="queue-title-m" class="card card--lg" style="display: flex; flex-direction: column; gap: 10px">
+          <div style="display: flex; justify-content: space-between; align-items: center">
+            <h2 id="queue-title-m" class="card-title" style="font-size: 15px">Por vencer primero</h2>
+            <span class="live-pill" style="padding: 6px 12px; font-size: 12px">Tiempo real</span>
+          </div>
+          <div id="queue-list"></div>
+        </section>
+      </div>
+
+      <p class="hint only-desktop">Datos de ejemplo de NEXUS_WMS_DB · actualizado vie 20 nov 2026, 09:00</p>
+    </main>
+  </div>
+</div>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script src="js/panel.js"></script>
+</body>
+</html>

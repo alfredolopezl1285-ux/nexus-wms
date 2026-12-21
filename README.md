@@ -52,3 +52,8 @@ shows the compact KPI grid and queue, and a 10-step onboarding tour runs on firs
 - `src/state/AppState.tsx` — selected warehouse and merchant, and orders created in the session
 - `src/data/` — demo data (sample rows from NEXUS_WMS_DB)
 - `src/pages/` — one file per screen
+
+## Versión HTML puro
+
+En [`html/`](html/) está la misma interfaz sin React ni compilación: abra `html/index.html`
+con doble clic. Vea [`html/README.md`](html/README.md).
